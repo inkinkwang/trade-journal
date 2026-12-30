@@ -493,9 +493,9 @@ function pxSched(){clearTimeout(pxT);const n=twNow(),day=target();
  if(S.pxFor!==day){if(!pxBusy){const wait=pxTry&&Date.now()-pxTry<5*6e4?5*6e4-(Date.now()-pxTry):0;pxT=setTimeout(()=>pxUpdate(day),wait)}return}
  let ds=n.ds,wd=n.wd,add=0;if(!(wd>=1&&wd<=5&&n.min<T0)){do{ds=dsAdd(ds,1);wd=(wd+1)%7;add++}while(wd===0||wd===6)}
  const ms=(add*1440+T0-n.min)*6e4-n.d.getUTCSeconds()*1e3+1e3;pxT=setTimeout(pxSched,Math.min(ms,6*3600e3))}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pxSched();if(!tmr&&!cloudPending&&ghCfg().token&&Date.now()-lastSyncAt>5*60e3)syncPull(true)}});
-/* 儲存（GitHub 私人 Gist 雲端同步：5 分鐘延遲自動上傳 + 手動立即同步 + 本機即時備份） */
-const GK='tj1_gh',BK='tj1_brief',GIST_FILE='trade-journal-data.json',BRIEF_FILE='daily-brief.json',SYNC_DELAY=5*60e3;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pxSched();if(!tmr&&!cloudPending&&ghCfg().token&&Date.now()-lastSyncAt>SYNC_DELAY)syncPull(true)}});
+/* 儲存（GitHub 私人 Gist 雲端同步：1 分鐘延遲自動上傳 + 手動立即同步 + 本機即時備份） */
+const GK='tj1_gh',BK='tj1_brief',GIST_FILE='trade-journal-data.json',BRIEF_FILE='daily-brief.json',SYNC_DELAY=60e3;
 let syncBusy=false,cloudTmr=null,cloudPending=false,lastSyncAt=0;
 function ghCfg(){try{return JSON.parse(localStorage.getItem(GK))||{}}catch(e){return{}}}
 function setGhCfg(c){try{if(c&&c.token)localStorage.setItem(GK,JSON.stringify(c));else localStorage.removeItem(GK)}catch(e){}}
@@ -539,7 +539,7 @@ async function syncPull(quiet,forcePull){
 function saveLocal(){
  const j=JSON.stringify(S);try{localStorage.setItem(K,j)}catch(e){}
  if(!ghCfg().token)st('已存於此瀏覽器');
- else if(cloudPending)st('已存本機 · 5 分鐘後自動同步（可點「立即同步」）');
+ else if(cloudPending)st('已存本機 · 1 分鐘後自動同步（可點「立即同步」）');
  return j}
 async function pushCloud(){
  if(syncBusy)return;
