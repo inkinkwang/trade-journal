@@ -89,7 +89,10 @@ dialog#memoDlg h3,dialog#briefDlg h3{margin:0 0 10px;font-size:18px;color:var(--
 .mtbl tr:last-child td{border-bottom:0}
 .mwarn{background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.28);border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:12px}
 .msum{background:rgba(230,126,34,.1);border:1px solid rgba(230,126,34,.35);border-radius:8px;padding:10px 14px;font-size:14px;margin-top:14px}
-#briefBody{white-space:pre-wrap;font-size:14.5px;line-height:1.7;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+#briefBody{display:flex;flex-direction:column;gap:10px}
+.bitem{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.bitem summary{margin:0;font-weight:600;color:var(--fg);font-size:14px}
+.btxt{white-space:pre-wrap;font-size:14px;line-height:1.7;margin-top:8px}
 dialog#syncDlg::backdrop,dialog#memoDlg::backdrop,dialog#briefDlg::backdrop{background:rgba(0,0,0,.45)}
 .btn.org{background:var(--org);color:#fff}
 dialog#syncDlg h3{margin:0 0 10px;font-size:18px}
@@ -496,9 +499,10 @@ const GK='tj1_gh',BK='tj1_brief',GIST_FILE='trade-journal-data.json',BRIEF_FILE=
 let syncBusy=false,cloudTmr=null,cloudPending=false,lastSyncAt=0;
 function ghCfg(){try{return JSON.parse(localStorage.getItem(GK))||{}}catch(e){return{}}}
 function setGhCfg(c){try{if(c&&c.token)localStorage.setItem(GK,JSON.stringify(c));else localStorage.removeItem(GK)}catch(e){}}
-function getBrief(){try{return JSON.parse(localStorage.getItem(BK))||null}catch(e){return null}}
-function updBriefBtn(){const c=ghCfg(),b=getBrief();$('briefBtn').style.display=c.token?'':'none';$('briefBtn').textContent=b&&b.updatedAt?'📰 持股快訊（'+b.updatedAt+'）':'📰 持股快訊'}
-function renderBrief(){const b=getBrief();$('briefMeta').textContent=b&&b.updatedAt?'最後更新：'+b.updatedAt:'尚未收到每日快訊';const txt=b&&b.content?b.content:'尚無持股快訊。\n請先啟用「每日持股突發新聞與 EPS 追蹤」排程，下次執行後即會自動出現在這裡。';$('briefBody').innerHTML=txt.split('\n').map(l=>/^\d+\.\s+.+｜/.test(l)?`<b style="color:var(--org);font-size:15.5px">${esc(l)}</b>`:/^【.+】$/.test(l)?`<b>${esc(l)}</b>`:esc(l)).join('\n')}
+function getBriefList(){try{const b=JSON.parse(localStorage.getItem(BK));return Array.isArray(b)?b:b&&b.content?[b]:[]}catch(e){return []}}
+function updBriefBtn(){const c=ghCfg(),b=getBriefList()[0];$('briefBtn').style.display=c.token?'':'none';$('briefBtn').textContent=b&&b.updatedAt?'📰 持股快訊（'+b.updatedAt+'）':'📰 持股快訊'}
+function fmtBriefTxt(txt){return txt.split('\n').map(l=>/^\d+\.\s+.+｜/.test(l)?`<b style="color:var(--org);font-size:15.5px">${esc(l)}</b>`:/^【.+】$/.test(l)?`<b>${esc(l)}</b>`:esc(l)).join('\n')}
+function renderBrief(){const list=getBriefList();$('briefMeta').textContent=list.length?'共 '+list.length+' 筆（最新：'+list[0].updatedAt+'）':'尚未收到每日快訊';if(!list.length){$('briefBody').innerHTML='<div class="bitem btxt">尚無持股快訊。\n請先啟用「每日持股突發新聞與 EPS 追蹤」排程，下次執行後即會自動出現在這裡。</div>';return}$('briefBody').innerHTML=list.map((b,i)=>`<details class="bitem"${i===0?' open':''}><summary>${esc(b.updatedAt||'未註記時間')}${i===0?' <span class="ok" style="font-size:12px;margin-left:6px">最新</span>':''}</summary><div class="btxt">${fmtBriefTxt(b.content||'')}</div></details>`).join('')}
 function updSyncBtn(){const c=ghCfg();$('syncBtn').textContent=c.token?'☁️ 同步設定（已啟用）':'☁️ 同步設定';$('syncNow').style.display=c.token?'':'none';updBriefBtn()}
 async function ghReq(path,opt={}){
  const c=ghCfg();if(!c.token)throw new Error('尚未設定 Token');
