@@ -72,12 +72,13 @@ td.eh{position:relative}td.eh .ec{position:absolute;right:2px;top:1px;font-size:
 #dn .dbox{background:#fff;color:#1a1a1a;--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#e6e9ed;--soft:#f7f8fa;--bad:#c0392b;--blue:#1f6feb;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-top:8px}
 #dn .dbox .fl,#dn .dbox .fl li{color:var(--bad)}#dn .dbox .note{color:var(--blue)}#dn .dbox .note .ts{color:var(--mut)}
 .dn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0 10px}
-dialog#syncDlg,dialog#memoDlg{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:20px;max-width:460px;width:calc(100% - 32px);box-shadow:0 12px 36px rgba(0,0,0,.22)}
-dialog#memoDlg{max-width:680px;max-height:85vh;overflow-y:auto;line-height:1.65}
-dialog#memoDlg h3{margin:0 0 10px;font-size:18px;color:var(--org)}
+dialog#syncDlg,dialog#memoDlg,dialog#briefDlg{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:20px;max-width:460px;width:calc(100% - 32px);box-shadow:0 12px 36px rgba(0,0,0,.22)}
+dialog#memoDlg,dialog#briefDlg{max-width:680px;max-height:85vh;overflow-y:auto;line-height:1.65}
+dialog#memoDlg h3,dialog#briefDlg h3{margin:0 0 10px;font-size:18px;color:var(--org)}
 dialog#memoDlg h4{margin:14px 0 6px;font-size:15px}
 dialog#memoDlg ul{margin:4px 0 10px;padding-left:20px;font-size:14.5px}
-dialog#syncDlg::backdrop,dialog#memoDlg::backdrop{background:rgba(0,0,0,.45)}
+#briefBody{white-space:pre-wrap;font-size:14.5px;line-height:1.7;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+dialog#syncDlg::backdrop,dialog#memoDlg::backdrop,dialog#briefDlg::backdrop{background:rgba(0,0,0,.45)}
 .btn.org{background:var(--org);color:#fff}
 dialog#syncDlg h3{margin:0 0 10px;font-size:18px}
 dialog#syncDlg ol{margin:8px 0 14px;padding-left:20px;font-size:14px;color:var(--mut);line-height:1.6}
@@ -92,7 +93,7 @@ dialog#syncDlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-
 <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><label style="flex-direction:row;align-items:center;gap:8px">總本金（元）<input id="cap" type="number" style="width:120px"></label><label style="flex-direction:row;align-items:center;gap:8px">緩衝資金（元）<input id="buf" type="number" style="width:120px"></label><span id="st" class="m"></span><button class="btn ghost sm" id="syncNow" type="button" style="display:none">↻ 立即同步</button><button class="btn ghost sm" id="syncBtn" type="button">☁️ 同步設定</button></div></header>
 
 <h2>一、個股追蹤表</h2>
-<div class="idea" style="margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:6px"><label style="flex-direction:row;align-items:center;gap:6px">日期<input id="ideaDate" type="text" maxlength="20" placeholder="11/25" style="width:96px"></label><span style="font-size:14px;color:var(--mut)">預備操作想法</span><button class="btn sm org" id="memoBtn" type="button" style="margin-left:auto">操作提醒</button></div><textarea id="idea" rows="7" placeholder="例如：台積電回到買點一以下先買…"></textarea></div>
+<div class="idea" style="margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:6px"><label style="flex-direction:row;align-items:center;gap:6px">日期<input id="ideaDate" type="text" maxlength="20" placeholder="11/25" style="width:96px"></label><span style="font-size:14px;color:var(--mut)">預備操作想法</span><button class="btn ghost sm" id="briefBtn" type="button" style="display:none;margin-left:auto">📰 持股快訊</button><button class="btn sm org" id="memoBtn" type="button">操作提醒</button></div><textarea id="idea" rows="7" placeholder="例如：台積電回到買點一以下先買…"></textarea></div>
 <div class="wrap"><table id="tb"></table></div>
 <p style="margin:10px 0 0"><button class="btn ghost" data-a="addrow" style="font-size:14px">＋ 新增一列</button> <button class="btn ghost" data-a="delmode" id="delRowBtn" style="font-size:14px">－ 刪除一列</button> <button class="btn sm" data-a="delok" id="delOkBtn" style="display:none;font-size:14px">確認刪除</button> <button class="btn ghost" data-a="delno" id="delNoBtn" style="display:none;font-size:14px">取消</button> <button class="btn ghost" data-a="pxnow" style="font-size:14px">↻ 立即更新收盤價</button> <button class="btn ghost" data-a="pxlive" style="font-size:14px">↻ 立即更新盤中價格</button><span id="pxs" class="m"></span></p>
 
@@ -160,6 +161,15 @@ dialog#syncDlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-
 </ul>
 <p style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;margin:12px 0 0"><b>實戰執行一句話：</b>12–1 月以「台積電、光寶科、台達電（等回檔）」為核心主倉 ＋「雙鴻／健鼎」做彈性；高本夢比千金股只小量搶反彈，且所有部位一律在 <b>3 月底財報法說攤牌前</b> 分批獲利了結。</p>
 <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn sm" id="memoClose" type="button">關閉</button></div>
+</dialog>
+<dialog id="briefDlg">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px">
+<h3>📰 每日持股突發新聞與 EPS 快訊</h3>
+<div style="display:flex;gap:8px"><button class="btn ghost sm" id="briefRef" type="button">↻ 重新抓取</button><button class="btn ghost sm" id="briefCloseTop" type="button">關閉</button></div>
+</div>
+<div id="briefMeta" class="ts" style="margin-bottom:8px"></div>
+<div id="briefBody"></div>
+<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn sm" id="briefClose" type="button">關閉</button></div>
 </dialog>
 <script>
 const K='tj1',$=id=>document.getElementById(id),num=v=>{const x=parseFloat(v);return isFinite(x)?x:null},
@@ -443,11 +453,14 @@ function pxSched(){clearTimeout(pxT);const n=twNow(),day=target();
  const ms=(add*1440+T0-n.min)*6e4-n.d.getUTCSeconds()*1e3+1e3;pxT=setTimeout(pxSched,Math.min(ms,6*3600e3))}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pxSched();if(!tmr&&!cloudPending&&ghCfg().token&&Date.now()-lastSyncAt>5*60e3)syncPull(true)}});
 /* 儲存（GitHub 私人 Gist 雲端同步：5 分鐘延遲自動上傳 + 手動立即同步 + 本機即時備份） */
-const GK='tj1_gh',GIST_FILE='trade-journal-data.json',SYNC_DELAY=5*60e3;
+const GK='tj1_gh',BK='tj1_brief',GIST_FILE='trade-journal-data.json',BRIEF_FILE='daily-brief.json',SYNC_DELAY=5*60e3;
 let syncBusy=false,cloudTmr=null,cloudPending=false,lastSyncAt=0;
 function ghCfg(){try{return JSON.parse(localStorage.getItem(GK))||{}}catch(e){return{}}}
 function setGhCfg(c){try{if(c&&c.token)localStorage.setItem(GK,JSON.stringify(c));else localStorage.removeItem(GK)}catch(e){}}
-function updSyncBtn(){const c=ghCfg();$('syncBtn').textContent=c.token?'☁️ 同步設定（已啟用）':'☁️ 同步設定';$('syncNow').style.display=c.token?'':'none'}
+function getBrief(){try{return JSON.parse(localStorage.getItem(BK))||null}catch(e){return null}}
+function updBriefBtn(){const c=ghCfg(),b=getBrief();$('briefBtn').style.display=c.token?'':'none';$('briefBtn').textContent=b&&b.updatedAt?'📰 持股快訊（'+b.updatedAt+'）':'📰 持股快訊'}
+function renderBrief(){const b=getBrief();$('briefMeta').textContent=b&&b.updatedAt?'最後更新：'+b.updatedAt:'尚未收到每日快訊';$('briefBody').textContent=b&&b.content?b.content:'尚無持股快訊。\n請先啟用「每日持股突發新聞與 EPS 追蹤」排程，下次執行後即會自動出現在這裡。'}
+function updSyncBtn(){const c=ghCfg();$('syncBtn').textContent=c.token?'☁️ 同步設定（已啟用）':'☁️ 同步設定';$('syncNow').style.display=c.token?'':'none';updBriefBtn()}
 async function ghReq(path,opt={}){
  const c=ghCfg();if(!c.token)throw new Error('尚未設定 Token');
  const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+c.token,'Content-Type':'application/json',...(opt.headers||{})}});
@@ -466,7 +479,8 @@ async function syncPull(quiet,forcePull){
  if(syncBusy||!ghCfg().token)return;
  syncBusy=true;if(!quiet)st('同步中…');
  try{
-  const g=await findOrCreateGist(),f=g.files&&g.files[GIST_FILE];
+  const g=await findOrCreateGist(),f=g.files&&g.files[GIST_FILE],bf=g.files&&g.files[BRIEF_FILE];
+  if(bf&&bf.content){try{localStorage.setItem(BK,bf.content)}catch(_){}updBriefBtn()}
   if(f&&f.content){
    const o=JSON.parse(f.content),c=ghCfg();
    if(forcePull||(o.ts||0)>(S.ts||0)||(!c.syncedTs&&o.ts)){
@@ -544,6 +558,11 @@ $('memoBtn').onclick=()=>$('memoDlg').showModal();
 $('memoClose').onclick=()=>$('memoDlg').close();
 $('memoCloseTop').onclick=()=>$('memoDlg').close();
 $('memoDlg').onclick=e=>{if(e.target===$('memoDlg'))$('memoDlg').close()};
+$('briefBtn').onclick=()=>{renderBrief();$('briefDlg').showModal()};
+$('briefClose').onclick=()=>$('briefDlg').close();
+$('briefCloseTop').onclick=()=>$('briefDlg').close();
+$('briefDlg').onclick=e=>{if(e.target===$('briefDlg'))$('briefDlg').close()};
+$('briefRef').onclick=async()=>{if(!ghCfg().token)return;$('briefMeta').textContent='重新抓取中…';try{await syncPull(false)}catch(_){}renderBrief()};
 $('syncClr').onclick=()=>{setGhCfg(null);updSyncBtn();st('僅存於此瀏覽器（未設定同步）');$('syncDlg').close()};
 $('syncSave').onclick=async()=>{
  const tok=$('ghTok').value.trim();if(!tok){$('syncMsg').className='bad';$('syncMsg').textContent='請輸入 GitHub Token';return}
